@@ -39,9 +39,12 @@ describe('GiteaProvider', () => {
   });
 
   describe('authenticate', () => {
-    it('should authenticate successfully', async () => {
+    // A package-only token (write:package) is enough to delete images, but GET /api/v1/user needs
+    // read:user, so authenticating there failed every cleanup with such a token. Authentication
+    // is checked against the owner's packages instead, which the token must be able to read.
+    it('checks the token against the owner packages, not /user', async () => {
       httpClient.get.mockResolvedValueOnce({
-        data: { id: 1, login: 'test-owner' },
+        data: [],
         status: 200,
         statusText: 'OK',
         headers: {},
@@ -49,12 +52,23 @@ describe('GiteaProvider', () => {
 
       await provider.authenticate();
 
+      expect(httpClient.get).toHaveBeenCalledTimes(1);
       expect(httpClient.get).toHaveBeenCalledWith(
-        expect.stringContaining('/api/v1/user'),
+        expect.stringContaining('/api/v1/packages/test-owner?type=container&limit=1'),
         expect.objectContaining({
           Authorization: expect.stringContaining('test-token'),
         })
       );
+      expect(httpClient.get).not.toHaveBeenCalledWith(
+        expect.stringMatching(/\/api\/v1\/user(\?|$)/),
+        expect.anything()
+      );
+    });
+
+    it('fails when the token is rejected', async () => {
+      httpClient.get.mockRejectedValueOnce(Object.assign(new Error('HTTP 401: Unauthorized'), { statusCode: 401 }));
+
+      await expect(provider.authenticate()).rejects.toThrow('Authentication failed');
     });
   });
 

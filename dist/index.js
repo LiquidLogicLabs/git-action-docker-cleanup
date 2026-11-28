@@ -35228,7 +35228,9 @@ class GiteaProvider extends base_1.BaseProvider {
     async authenticate() {
         this.logger.debug(`[Gitea] Authenticating with Gitea API at ${this.giteaApiUrl}`);
         try {
-            const url = `${this.giteaApiUrl}/user`;
+            // Probe the owner's packages, not GET /user: deleting images needs only write:package, and
+            // /user needs read:user, so a package-only token failed here before doing any work.
+            const url = `${this.giteaApiUrl}/packages/${(0, validation_1.safeSegment)(this.owner, 'repository owner')}?type=container&limit=1`;
             this.logger.debug(`[Gitea] Testing authentication with ${url}`);
             const response = await this.httpClient.get(url, this.getAuthHeaders());
             if (response.status === 200) {
