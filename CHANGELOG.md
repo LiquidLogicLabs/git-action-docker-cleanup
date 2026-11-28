@@ -1,3 +1,12 @@
+## [2.0.9](https://github.com/LiquidLogicLabs/git-action-docker-cleanup/compare/v2.0.8...v2.0.9) (2026-11-28)
+
+
+### Bug Fixes
+
+* **gitea:** authenticate against the owner's packages, not GET /user ([76a1de0](https://github.com/LiquidLogicLabs/git-action-docker-cleanup/commit/76a1de063bac3e3ced2ba5220d610db7d87b5a6a))
+
+
+
 ## [2.0.8](https://github.com/LiquidLogicLabs/git-action-docker-cleanup/compare/v2.0.7...v2.0.8) (2026-09-09)
 
 
